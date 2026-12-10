@@ -55,12 +55,12 @@ L'équipe a photographié les surfaces de la pièce qui serviront de textures da
 
 | Photo | Ce qu'elle montre |
 |-------|-------------------|
-| !(textures/mur.jpg) | mur |
-| !(textures/sol.jpg) | sol |
-| !(textures/plafond.jpg) | plafond |
-| !(textures/armoire.jpg) | armoire à vaisselle |
-| !(textures/canape.jpg) | canapés |
-| !(textures/grande_table.jpg) | grande table |
-| !(textures/petite_table.jpg) | petite table |
+| ![mur](textures/mur.jpg) | mur |
+| ![sol](textures/sol.jpg) | sol |
+| ![plafond](textures/plafond.jpg) | plafond |
+| ![armoire](textures/armoire.jpg) | armoire à vaisselle |
+| ![canape](textures/canape.jpg) | canapés |
+| ![grande table](textures/grande_table.jpg) | grande table |
+| ![petite table](textures/petite_table.jpg) | petite table |
 
 Les photos en taille réelle ne figurent pas dans l'historique.
