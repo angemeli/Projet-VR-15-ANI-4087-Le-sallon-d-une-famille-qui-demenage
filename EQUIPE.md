@@ -1,11 +1,11 @@
-# Équipe
+# **Équipe**
 
-## Membres de l'équipe
+## **Membres de l'équipe**
 
 - MELI DE TSINDA ANGE, matricule 23P030
 - NDZOULI ABANDA FRANCK WALTER, matricule 23P029
 
-## Répartition par module
+## **Répartition par module**
 Chaque module est partagé : il est coupé en deux sous-parties, une par membre.
 
 | Module | 23P029 | 23P030 |
@@ -14,7 +14,7 @@ Chaque module est partagé : il est coupé en deux sous-parties, une par membre.
 | `src/interaction/` | Mode de déplacement, saisie et pose | Collision, dont le passage de l'embrasure |
 | `src/interface/` | Panneau lisible dans l'espace | Son placé dans la pièce |
 
-## Tâches transversales de S1
+## **Tâches transversales de S1**
 
 | Tâche | Responsable |
 |---|---|
