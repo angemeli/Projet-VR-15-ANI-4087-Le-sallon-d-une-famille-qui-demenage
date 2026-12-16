@@ -17,3 +17,29 @@
 - **Option B** : télécharger les 34 kits en version 1.0.0 d'un coup.
 - **Choix** : option B, installée hors du dépôt, même version pour les deux membres.
 - **Raison** : l'ensemble pèse environ 378 Mo, ce qui est peu. Cela évite de perdre du temps sur un kit manquant, et ils resservent pour d'autres projets Nkentseu.
+
+## **Décision 3 (S1) : choix de la pièce**
+
+- **Problème** : le sujet impose une pièce réelle, mesurée par l'équipe, qui serve une personne réelle.
+- **Option A** : le salon du nouveau logement vide d'une personne en situation réelle d'eménagement.
+- **Option B** : le salon d'une personne déjà domiciliée.
+- **Choix** : option B.
+- **Raison** : nous n'avons pas pu trouver de personne en situation réelle d'aménagement, nous nous contentons donc d'une supposition : on considère qu'une personne déjà installée ne l'est pas encore et qu'elle est sur le point de le faire.
+
+De plus, la pièce est mesurable par l'équipe (18 cotes relevées), la porte d'entrée a des dimensions précises (115 × 200 cm, mur de 18 cm) pour le test de passage, et sept meubles sont mesurables. L'armoire (205 cm) est plus haute que la porte (200 cm), ce qui donne un vrai cas à tester à l'embrasure.
+
+## **Décision 4 (S2) : adopter le kit R3D 1.1.0**
+
+- **Problème** : Rihen a publié le kit R3D 1.1.0 qui corrige plusieurs défauts signalés dans les kits (fenêtre noire, tables d'éclairage) et regroupe NKXR, NKRenderer, NKRHI et NKAudio. Nous utilisions jusque-là le kit NKXR seul.
+- **Option A** : garder le kit NKXR seul et les autres kits séparément.
+- **Option B** : passer au kit R3D 1.1.0, un seul kit pour tout le projet.
+- **Choix** : option B.
+- **Raison** : un seul kit à installer et à garder à la même version chez nous deux, les défauts connus sont corrigés, et le kit fournit un exemple de projet VR officiel (`MonProjetVR`) pour nous guider.
+
+## **Décision 5 (S2) : repère, unité et origine de la scène**
+
+- **Problème** : les cotes sont relevées en centimètres, avec un repère de mesure (gauche, droite, fond), alors que NKXR travaille en mètres, avec +Y en haut et l'avant vers −Z.
+- **Option A** : garder les centimètres et placer l'origine dans un coin de la pièce.
+- **Option B** : convertir en mètres à un seul endroit du code, avec l'origine au centre du sol et l'avant (−Z) vers le mur de la porte.
+- **Choix** : option B.
+- **Raison** : c'est la convention du moteur, la tête du simulateur démarre en `(0, 1.70, 0)` donc au milieu de la pièce, et une seule conversion évite les erreurs d'unité.
