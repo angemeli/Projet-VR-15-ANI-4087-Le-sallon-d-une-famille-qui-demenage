@@ -64,3 +64,11 @@ L'équipe a photographié les surfaces de la pièce qui serviront de textures da
 | <img src="textures/petite_table.jpg" alt="petite table" width="100"> | petite table |
 
 Les photos en taille réelle ne figurent pas dans l'historique.
+
+## **Vérification de la scène**
+
+La scène reproduit les cotes de la salle à 2 cm près. Un mètre virtuel est ajouté à la scène pour le montrer. L'extrait de la sortie d'exécution suivante le prouve (commande d'exécution : `VR-15.exe --verifier 1`) :
+```
+[2026-12-17 22:55:10.108] [INF] [default] [Piece.cpp:180 in VerifierPiece] -> [verif] resultat : TOUT EST A 2 CM PRES (0 echec(s))
+```
+Le mètre jaune de 1 m est posé à 1.5 m devant l'origine.
