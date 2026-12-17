@@ -14,10 +14,10 @@ Chaque module est partagé : il est coupé en deux sous-parties, une par membre.
 | `src/interaction/` | Mode de déplacement, saisie et pose | Collision, dont le passage de l'embrasure |
 | `src/interface/` | Panneau lisible dans l'espace | Son placé dans la pièce |
 
-## **Tâches transversales de S1**
+## **Tâches transversales du jalon 1**
 
 | Tâche | Responsable |
 |---|---|
-| La tête et l'écart interpupillaire | 23P030 |
-| La projection propre à chaque oeil | 23P029 |
+| La pièce vide dans le simulateur, aux cotes de `docs/PIECE.md`, mode de déplacement | 23P029 |
+| La tête et la projection propre à chaque oeil | 23P030 |
 | Mesure du temps d'image | Les deux, chacun sur sa machine |
