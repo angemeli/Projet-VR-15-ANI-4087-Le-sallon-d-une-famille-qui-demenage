@@ -16,6 +16,10 @@
 #include "piece/Piece.h"
 #include "interaction/Stereo.h"
 
+#include "piece/Meuble.h"
+#include "interaction/Collision.h"
+#include "interaction/Interaction.h"
+
 using namespace nkentseu;
 using namespace nkentseu::renderer;
 namespace nkxr = nkentseu::xr;
@@ -50,7 +54,7 @@ namespace {
         }
         uint64 N() const { return uint64(v.Size()); }
 
-        // Tri de Shell sur place (pas de STL dans le projet).
+        // Tri de Shell sur place
         void Trier() {
             const usize n = v.Size();
             for (usize ecart = n / 2; ecart > 0; ecart /= 2) {
@@ -101,7 +105,6 @@ int nkmain(const NkEntryState &state) {
     const vr15::Piece piece = vr15::ConstruirePiece();
     vr15::AfficherPiece(piece);
     const bool piecePrecise = vr15::VerifierPiece(piece);
-    if (LireEntier(state, "--verifier", 0) != 0) return piecePrecise ? 0 : 6; // vérification seule, sans fenêtre
 
     NkWindowConfig cfg;
     cfg.title = "VR-15 : le salon (NKXR + NKRenderer)";
@@ -120,11 +123,24 @@ int nkmain(const NkEntryState &state) {
     xd.window = &fenetre;
     xd.ipdMeters = float32(ipdMm) * 0.001f;
     xd.halfRate = demiCadence;
+    xd.simulator.moveSpeed = 1.4f; // la marche du simulateur (ZQSD) est réglée à la vitesse d'un pas humain
+
     nkxr::NkXrApplyEnvOverrides(xd);
     nkxr::NkXrSession *session = nkxr::NkXrSession::Create(xd);
+
     if (session == nullptr) {
         logger.Errorf("[VR-15] la session XR a ete refusee\n");
         return 2;
+    }
+
+    // ===== Les actions : sélectionner, saisir, marcher, tourner, viser, vibrer =====
+    vr15::EtatInteraction interaction;
+    interaction.marcheRig = LireEntier(state, "--marche", 0) != 0; // 1 = casque réel : la marche au stick est assurée par le rig
+
+    if (!vr15::InitialiserInteraction(session, interaction, sonde)) {
+        logger.Errorf("[VR-15] le jeu d'actions n'a pas pu etre attache\n");
+        nkxr::NkXrSession::Destroy(session);
+        return 8;
     }
 
     NkDeviceInitInfo devInit{};
@@ -165,6 +181,7 @@ int nkmain(const NkEntryState &state) {
     //  attente : Present + EndFrame du renderer (inclut l'attente du vsync)
     Serie periode, travail, attente;
     nkxr::NkXrTime precedent = 0;
+    nkxr::NkXrTime tPrecInter = 0; // instant de la mise à jour précédente de l'interaction (pour dt)
 
     bool tourne = true;
     while (tourne && fenetre.IsOpen()) {
@@ -194,6 +211,14 @@ int nkmain(const NkEntryState &state) {
             const nkxr::NkXrSpace scene(nkxr::NkXrSpaceType::NK_XR_SPACE_STAGE);
             vuesOk = session->LocateViews(scene, fs.predictedDisplayTime, vues);
             if (vuesOk) ++vuesLocalisees;
+
+            if (vuesOk) {
+                const nkxr::NkXrTime tNow = nkxr::NkXrSession::Now();
+                float32 dt = (tPrecInter == 0) ? 0.f : float32(double(tNow - tPrecInter) * 1e-9);
+                if (dt > 0.1f) dt = 0.1f; // une image très longue ne doit pas téléporter l'utilisateur
+                tPrecInter = tNow;
+                vr15::MettreAJourInteraction(interaction, session, scene, fs.predictedDisplayTime, dt, vues, piece, meubles);
+            }
         }
 
         // Diagnostic unique : preuves de l'IPD et du format de chaque oeil.
@@ -216,7 +241,7 @@ int nkmain(const NkEntryState &state) {
             if (auto *r2d = rEcran->GetRender2D()) {
                 for (uint32 oeil = 0; oeil < nkxr::NK_XR_EYE_COUNT; ++oeil) {
                     if (vuesOk)
-                        vr15::DessinerOeil(r2d, vues[oeil], panneaux[oeil], piece);
+                        vr15::DessinerOeil(r2d, vues[oeil], panneaux[oeil], piece, meubles, interaction);
                     else
                         r2d->FillRect({panneaux[oeil].x, panneaux[oeil].y, panneaux[oeil].l, panneaux[oeil].h},
                                       {0.2f, 0.05f, 0.05f, 1.f});
