@@ -26,3 +26,17 @@ Le kit n'est pas dans ce dépôt : il est installé dans un dossier à part.
 ## Équipe
 
 Voir `EQUIPE.md`.
+
+## Déplacements et actions dans le simulateur
+
+| Entrée | Action NKXR | Rôle dans VR-15 |
+|---|---|---|
+| Souris | tête et main | regarder, viser un meuble |
+| Z / Q / S / D | marche du simulateur | avancer, reculer, se déplacer latéralement |
+| Clic gauche (maintenu) | `SELECT` | saisir un meuble, le tenir ; relâcher le pose |
+| Clic droit (maintenu) | `GRAB` | idem (l'un ou l'autre suffit) |
+| Maj gauche | `GRAB_GAUCHE` | tourner le meuble tenu de +90° |
+| Clic molette | `SELECT_GAUCHE` | tourner le meuble tenu de -90° |
+| Tab | `MENU` | non utilisé pour l'instant (en S2) |
+
+Un meuble ne traverse ni les murs, ni le plafond, ni un autre meuble : un déplacement ou une rotation qui provoquerait une collision est refusé (vibration de la manette et message dans le journal).
