@@ -83,6 +83,25 @@ namespace vr15 {
                 Segment(r2d, vue, p, c[aretes[i][0]], c[aretes[i][1]], couleur, 2.f);
             }
         }
+        
+        // Les 12 arêtes d'un meuble : la boite est tournée de "yaw" autour de Y puis posée à son centre.
+        void DessinerMeuble(NkRender2D *r2d, const nkxr::NkXrView &vue, const Panneau &p, const Meuble &m,
+                            const NkVec4f &couleur, float32 epaisseur) {
+            NkVec3f c[8];
+            for (int32 i = 0; i < 8; ++i) {
+                // Les bits de i choisissent le signe sur chaque axe : x = largeur, y = hauteur, z = profondeur.
+                const NkVec3f local((i & 1 ? 1.f : -1.f) * m.largeur * 0.5f, (i & 2 ? 1.f : -1.f) * m.hauteur * 0.5f,
+                                    (i & 4 ? 1.f : -1.f) * m.profondeur * 0.5f);
+                c[i] = m.centre + DuLocalAuMonde(m.yaw, local);
+            }
+            // Une arête relie deux coins qui ne diffèrent que par un bit.
+            for (int32 i = 0; i < 8; ++i) {
+                for (int32 b = 0; b < 3; ++b) {
+                    const int32 j = i ^ (1 << b);
+                    if (j > i) Segment(r2d, vue, p, c[i], c[j], couleur, epaisseur);
+                }
+            }
+        }
 
         // Le mètre virtuel : 1 m exactement, pose au sol à 1,5 m devant l'origine,
         // gradué tous les 10 cm (graduations plus hautes à 0,5 cm et 1 m).
@@ -99,7 +118,8 @@ namespace vr15 {
 
     } // namespace
 
-    void DessinerOeil(NkRender2D *r2d, const nkxr::NkXrView &vue, const Panneau &p, const Piece &piece) {
+    void DessinerOeil(NkRender2D *r2d, const nkxr::NkXrView &vue, const Panneau &p, const Piece &piece,
+                    const NkVector<Meuble> &meubles, const EtatInteraction &etat) {
         r2d->FillRect({p.x, p.y, p.l, p.h}, {0.06f, 0.07f, 0.10f, 1.f});
 
         // Quadrillage du sol : un trait par mètre
@@ -121,6 +141,30 @@ namespace vr15 {
         }
         // L'embrasure de la porte d'entrée, en orange : c'est elle que les meubles traverseront.
         DessinerBoite(r2d, vue, p, piece.porteEntree, {0.95f, 0.60f, 0.20f, 1.f});
+        
+        // Les meubles : jaune au repos, clair s'ils sont survolés, verts s'ils sont tenus, rouges si le passage est refusé.
+        for (usize i = 0; i < meubles.Size(); ++i) {
+            NkVec4f couleur = {0.85f, 0.75f, 0.45f, 1.f};
+            float32 epaisseur = 2.f;
+            if ((int32)i == etat.saisi) {
+                couleur = etat.bloque ? NkVec4f{0.95f, 0.30f, 0.30f, 1.f} : NkVec4f{0.40f, 0.95f, 0.50f, 1.f};
+                epaisseur = 3.f;
+            } else if ((int32)i == etat.survole) {
+                couleur = {1.00f, 1.00f, 0.65f, 1.f};
+                epaisseur = 3.f;
+            }
+            DessinerMeuble(r2d, vue, p, meubles[i], couleur, epaisseur);
+        }
+
+        // Le réticule : une croix au point visé, et un trait qui part de la main (ou de sous le regard).
+        if (etat.aPointVise) {
+            const NkVec3f h = etat.pointVise;
+            const NkVec4f blanc = {1.f, 1.f, 1.f, 1.f};
+            Segment(r2d, vue, p, {h.x - 0.1f, h.y + 0.01f, h.z}, {h.x + 0.1f, h.y + 0.01f, h.z}, blanc, 2.f);
+            Segment(r2d, vue, p, {h.x, h.y + 0.01f, h.z - 0.1f}, {h.x, h.y + 0.01f, h.z + 0.1f}, blanc, 2.f);
+            const NkVec3f depart = etat.rayon.o + etat.rayon.d * 0.4f + NkVec3f(0.f, -0.25f, 0.f);
+            Segment(r2d, vue, p, depart, h, {1.f, 1.f, 1.f, 0.6f}, 1.f);
+        }
 
         DessinerMetre(r2d, vue, p);
         r2d->DrawRect({p.x, p.y, p.l, p.h}, {0.5f, 0.5f, 0.55f, 1.f}, 1.f);
