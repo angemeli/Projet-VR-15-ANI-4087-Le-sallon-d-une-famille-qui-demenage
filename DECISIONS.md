@@ -43,3 +43,13 @@ De plus, la pièce est mesurable par l'équipe (18 cotes relevées), la porte d'
 - **Option B** : convertir en mètres à un seul endroit du code, avec l'origine au centre du sol et l'avant (−Z) vers le mur de la porte.
 - **Choix** : option B.
 - **Raison** : c'est la convention du moteur, la tête du simulateur démarre en `(0, 1.70, 0)` donc au milieu de la pièce, et une seule conversion évite les erreurs d'unité.
+
+## **Décision 6 (S2) : marche continue et rotations par crans**
+
+- **Choix :** L'utilisateur marche de façon continue, à vitesse constante de 1,4 m/s, dans la direction du regard. Dans le simulateur, c'est la marche native (ZQSD) réglée à 1,4 m/s via `moveSpeed`. Avec un casque, le stick gauche la pilote par le rig de l'application (option `--marche 1`), et le stick droit tourne par crans de 30°.
+
+- **Pourquoi pas la téléportation ?** La famille veut savoir si ses meubles passent et où ils iront. Cela demande de sentir les distances et de jauger un passage en marchant jusqu'à lui. Un saut instantané masque exactement cette information.
+
+- **Pourquoi une vitesse de 1,4 m/s ?** C'est la vitesse d'un pas humain : le mouvement paraît naturel, et la pièce se traverse en un temps réaliste. La vitesse est constante, sans accélération, pour limiter l'inconfort visuel.
+
+- **Pourquoi des crans de 30° pour tourner (casque) ?** Une rotation continue du point de vue est une source connue de malaise en réalité virtuelle. Des crans discrets l'évitent.

@@ -1,0 +1,8 @@
+# nom;L (profondeur);l (largeur);h;x;z;rotation   (cm, degres)
+petite table;60;105;45;-150;100;0
+canape 1;70;175;95;-150;200;0
+canape 2;70;130;95;80;200;0
+canape 3;70;85;95;230;200;0
+canape 4;70;85;95;230;100;0
+grande table;230;100;80;-100;-150;90
+armoire;35;170;205;0;320;0
