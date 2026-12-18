@@ -28,3 +28,10 @@ Chaque module est partagé : il est coupé en deux sous-parties, une par membre.
 | Mode de déplacement, saisie et pose des meubles | 23P029 |
 | Fichier des meubles et chargement à leur taille, collision avec les murs et autres meubles | 23P030 |
 | Branchement à la racine (main.cpp) | Les deux |
+
+## **Tâches transversales du jalon 3**
+| Tâche | Responsable |
+|---|---|
+| Panneau ancré dans la salle, qui lit l'état et dit quoi faire | 23P029 |
+| Sources sonores positionnées dans la pièce et écoutées depuis la tête | 23P030 |
+| Branchement à la racine (main.cpp) | Les deux |
