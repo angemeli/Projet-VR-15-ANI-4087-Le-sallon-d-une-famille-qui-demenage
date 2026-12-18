@@ -105,6 +105,13 @@ int nkmain(const NkEntryState &state) {
     const vr15::Piece piece = vr15::ConstruirePiece();
     vr15::AfficherPiece(piece);
     const bool piecePrecise = vr15::VerifierPiece(piece);
+    
+    // ===== Les meubles, chargés depuis data/meubles.txt aux cotes de PIECE.md =====
+    NkVector<vr15::Meuble> meubles;
+    if (!vr15::ChargerMeubles("data/meubles.txt", meubles)) return 7;
+    const bool meublesOk = vr15::VerifierMeubles(piece, meubles);
+    if (LireEntier(state, "--verifier", 0) != 0) return (piecePrecise && meublesOk) ? 0 : 6; // vérification seule, sans fenêtre
+    const bool sonde = LireEntier(state, "--sonde", 0) != 0; // journalise les entrées du simulateur
 
     NkWindowConfig cfg;
     cfg.title = "VR-15 : le salon (NKXR + NKRenderer)";
@@ -124,19 +131,19 @@ int nkmain(const NkEntryState &state) {
     xd.ipdMeters = float32(ipdMm) * 0.001f;
     xd.halfRate = demiCadence;
     xd.simulator.moveSpeed = 1.4f; // la marche du simulateur (ZQSD) est réglée à la vitesse d'un pas humain
-
+    
     nkxr::NkXrApplyEnvOverrides(xd);
     nkxr::NkXrSession *session = nkxr::NkXrSession::Create(xd);
-
+    
     if (session == nullptr) {
         logger.Errorf("[VR-15] la session XR a ete refusee\n");
         return 2;
     }
-
+    
     // ===== Les actions : sélectionner, saisir, marcher, tourner, viser, vibrer =====
     vr15::EtatInteraction interaction;
     interaction.marcheRig = LireEntier(state, "--marche", 0) != 0; // 1 = casque réel : la marche au stick est assurée par le rig
-
+    
     if (!vr15::InitialiserInteraction(session, interaction, sonde)) {
         logger.Errorf("[VR-15] le jeu d'actions n'a pas pu etre attache\n");
         nkxr::NkXrSession::Destroy(session);
@@ -211,7 +218,7 @@ int nkmain(const NkEntryState &state) {
             const nkxr::NkXrSpace scene(nkxr::NkXrSpaceType::NK_XR_SPACE_STAGE);
             vuesOk = session->LocateViews(scene, fs.predictedDisplayTime, vues);
             if (vuesOk) ++vuesLocalisees;
-
+            
             if (vuesOk) {
                 const nkxr::NkXrTime tNow = nkxr::NkXrSession::Now();
                 float32 dt = (tPrecInter == 0) ? 0.f : float32(double(tNow - tPrecInter) * 1e-9);

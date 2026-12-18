@@ -53,3 +53,5 @@ De plus, la pièce est mesurable par l'équipe (18 cotes relevées), la porte d'
 - **Pourquoi une vitesse de 1,4 m/s ?** C'est la vitesse d'un pas humain : le mouvement paraît naturel, et la pièce se traverse en un temps réaliste. La vitesse est constante, sans accélération, pour limiter l'inconfort visuel.
 
 - **Pourquoi des crans de 30° pour tourner (casque) ?** Une rotation continue du point de vue est une source connue de malaise en réalité virtuelle. Des crans discrets l'évitent.
+
+- **Mesure :** Traversée de la longueur du salon (7,25 m) en maintenant Z : environ 5,2 s, mesurée sur 3 essais, soit environ 1,4 m/s. Cela confirme que le simulateur applique bien `moveSpeed`.
