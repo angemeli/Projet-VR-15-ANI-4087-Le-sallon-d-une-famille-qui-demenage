@@ -20,6 +20,8 @@
 #include "interaction/Collision.h"
 #include "interaction/Interaction.h"
 
+#include "interface/PanneauInfo.h"
+
 using namespace nkentseu;
 using namespace nkentseu::renderer;
 namespace nkxr = nkentseu::xr;
@@ -154,12 +156,14 @@ int nkmain(const NkEntryState &state) {
     devInit.surface = fenetre.GetSurfaceDesc();
     devInit.width = fenetre.GetSize().x;
     devInit.height = fenetre.GetSize().y;
+
     NkIDevice *device = NkDeviceFactory::CreateAutoDetect(devInit);
     if (device == nullptr) {
         logger.Errorf("[VR-15] aucune API graphique disponible\n");
         nkxr::NkXrSession::Destroy(session);
         return 3;
     }
+
     NkRenderer *rEcran = NkRenderer::Create(device, NkRendererConfig::For2D(devInit.api, devInit.width, devInit.height));
     if (rEcran == nullptr || !rEcran->Initialize()) {
         logger.Errorf("[VR-15] le renderer n'a pas pu s'initialiser\n");
@@ -168,6 +172,15 @@ int nkmain(const NkEntryState &state) {
         NkDeviceFactory::Destroy(device);
         return 4;
     }
+
+    vr15::EtatPanneau panneau;
+    {
+        renderer::NkTextRenderer *texte = rEcran->GetTextRenderer();   // déjà initialisé par le renderer, avec le même Render2D
+        if (!vr15::InitialiserPanneau(panneau, texte)) {
+            logger.Errorf("[VR-15] panneau desactive : moteur de texte non branche\n");
+        }
+    }
+    
     logger.Infof("[VR-15] API graphique : %s ; systeme XR : %s ; IPD demande : %.1f mm ; demi-cadence : %d ; echelle de rendu : %.2f\n",
                  NkGraphicsApiName(devInit.api), session->GetSystemInfo().systemName,
                  double(xd.ipdMeters) * 1000.0, int(xd.halfRate), double(xd.renderScale));
@@ -225,6 +238,7 @@ int nkmain(const NkEntryState &state) {
                 if (dt > 0.1f) dt = 0.1f; // une image très longue ne doit pas téléporter l'utilisateur
                 tPrecInter = tNow;
                 vr15::MettreAJourInteraction(interaction, session, scene, fs.predictedDisplayTime, dt, vues, piece, meubles);
+                vr15::MettreAJourPanneau(panneau, session, interaction, vues, piece, meubles);
             }
         }
 
@@ -247,11 +261,13 @@ int nkmain(const NkEntryState &state) {
         if (rEcran->BeginFrame()) {
             if (auto *r2d = rEcran->GetRender2D()) {
                 for (uint32 oeil = 0; oeil < nkxr::NK_XR_EYE_COUNT; ++oeil) {
-                    if (vuesOk)
+                    if (vuesOk) {
                         vr15::DessinerOeil(r2d, vues[oeil], panneaux[oeil], piece, meubles, interaction);
-                    else
+                        vr15::DessinerPanneauInfo(r2d, vues[oeil], panneaux[oeil], panneau);
+                    } else {
                         r2d->FillRect({panneaux[oeil].x, panneaux[oeil].y, panneaux[oeil].l, panneaux[oeil].h},
                                       {0.2f, 0.05f, 0.05f, 1.f});
+                    }
                 }
             }
             tTravail1 = nkxr::NkXrSession::Now();
@@ -287,7 +303,10 @@ int nkmain(const NkEntryState &state) {
     Rapporter("attente Present+EndFrame", attente);
     logger.Infof("[VR-15] %llu images, vues localisees : %llu, BeginFrame refuses : %llu\n", (unsigned long long)image,
                  (unsigned long long)vuesLocalisees, (unsigned long long)erreursBeginFrame);
+    
+    
     nkxr::NkXrSession::Destroy(session);
+    vr15::ArreterPanneau(panneau);
     NkRenderer::Destroy(rEcran);
     NkDeviceFactory::Destroy(device);
     return vuesLocalisees > 0 ? 0 : 5;
