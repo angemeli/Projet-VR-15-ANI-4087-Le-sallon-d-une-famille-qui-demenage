@@ -21,6 +21,7 @@
 #include "interaction/Interaction.h"
 
 #include "interface/PanneauInfo.h"
+#include "interface/Son.h"
 
 using namespace nkentseu;
 using namespace nkentseu::renderer;
@@ -112,8 +113,11 @@ int nkmain(const NkEntryState &state) {
     NkVector<vr15::Meuble> meubles;
     if (!vr15::ChargerMeubles("data/meubles.txt", meubles)) return 7;
     const bool meublesOk = vr15::VerifierMeubles(piece, meubles);
+    
     if (LireEntier(state, "--verifier", 0) != 0) return (piecePrecise && meublesOk) ? 0 : 6; // vérification seule, sans fenêtre
     const bool sonde = LireEntier(state, "--sonde", 0) != 0; // journalise les entrées du simulateur
+
+    if (LireEntier(state, "--mesure-son", 0) != 0) return vr15::MesurerSon(piece) ? 0 : 9;
 
     NkWindowConfig cfg;
     cfg.title = "VR-15 : le salon (NKXR + NKRenderer)";
@@ -188,6 +192,12 @@ int nkmain(const NkEntryState &state) {
                  int(vsync), (unsigned)devInit.width, (unsigned)devInit.height, (unsigned long long)echauffement,
                  (unsigned long long)imagesMax);
 
+    // Le son démarre une fois le rendu prêt
+    vr15::EtatSon son;
+    if (LireEntier(state, "--sans-son", 0) == 0) {
+        if (!vr15::InitialiserSon(son, piece, false)) logger.Errorf("[VR-15] la scene continue sans son\n");
+    }
+
     const float32 demi = (float32)devInit.width * 0.5f;
     const vr15::Panneau panneaux[nkxr::NK_XR_EYE_COUNT] = {{0.f, 0.f, demi, (float32)devInit.height},
                                                            {demi, 0.f, demi, (float32)devInit.height}};
@@ -239,6 +249,7 @@ int nkmain(const NkEntryState &state) {
                 tPrecInter = tNow;
                 vr15::MettreAJourInteraction(interaction, session, scene, fs.predictedDisplayTime, dt, vues, piece, meubles);
                 vr15::MettreAJourPanneau(panneau, session, interaction, vues, piece, meubles);
+                vr15::MettreAJourSon(son, vues, meubles, interaction, dt);
             }
         }
 
@@ -304,7 +315,7 @@ int nkmain(const NkEntryState &state) {
     logger.Infof("[VR-15] %llu images, vues localisees : %llu, BeginFrame refuses : %llu\n", (unsigned long long)image,
                  (unsigned long long)vuesLocalisees, (unsigned long long)erreursBeginFrame);
     
-    
+    vr15::ArreterSon(son);
     nkxr::NkXrSession::Destroy(session);
     vr15::ArreterPanneau(panneau);
     NkRenderer::Destroy(rEcran);
