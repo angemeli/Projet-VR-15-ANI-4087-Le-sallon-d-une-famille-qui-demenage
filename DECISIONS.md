@@ -55,3 +55,14 @@ De plus, la pièce est mesurable par l'équipe (18 cotes relevées), la porte d'
 - **Pourquoi des crans de 30° pour tourner (casque) ?** Une rotation continue du point de vue est une source connue de malaise en réalité virtuelle. Des crans discrets l'évitent.
 
 - **Mesure :** Traversée de la longueur du salon (7,25 m) en maintenant Z : environ 5,2 s, mesurée sur 3 essais, soit environ 1,4 m/s. Cela confirme que le simulateur applique bien `moveSpeed`.
+
+## **Décision 7 (S3) : Affichage du panneau d'instructions**
+
+- **Problème :** La personne servie doit lire, en VR, ce qu'elle peut faire (viser, saisir, tourner, poser). Un texte VR est lisible selon l'angle qu'il occupe dans le champ de vision, pas selon sa taille en pixels.
+
+- **Option A :**Panneau collé à la tête : toujours visible, mais il bouge avec chaque mouvement de tête, fatigue avec un casque et gêne la visée.
+- **Option B :** Panneau ancré dans la salle : posé devant la personne, il garde sa place, mais se tourne toujours vers elle ; la touche Tab (MENU) le replace devant elle.
+
+- **Choix :** Option B
+
+- **Raison :** Un panneau stable reste lisible quand la personne tourne la tête ou marche ; elle peut s'en approcher. Tab est la seule entrée du simulateur encore libre. Le texte est dimensionné en mètres : hauteur de lettre de 5,5 cm à 1,8 m, soit environ 1,75 deg (le minimum usuel est 1 deg). Le journal écrit la distance et l'angle réels à chaque pose du panneau.
