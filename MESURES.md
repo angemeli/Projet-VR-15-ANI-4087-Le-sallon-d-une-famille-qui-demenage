@@ -1,6 +1,6 @@
-# **Temps d'image**
+# **Mesure : Temps d'image**
 
-### Méthode de mesure
+## Méthode de mesure
 
 - Programme : `VR-15.exe`, lancé avec `--images 1800` (le programme s'arrête seul après 1800 images).
 - Les 60 premières images sont ignorées (échauffement). Les statistiques portent donc sur 1740 images.
@@ -52,3 +52,25 @@ Résultats (sur 1740 images)
 | Temps de travail (CPU) | 0.512 | 0.213 | 1.308 |
 
 Ces mesures ont été effectuées le 16 Décembre 2026
+
+
+# **Mesure : Lisibilité du panneau d'information**
+
+## **Méthode de mesure**
+A chaque placement du panneau (au démarrage et à chaque appui sur Tab), le programme écrit
+dans le journal la distance au panneau et l'angle sous-tendu par les lettres. L'angle est calculé par
+atan(hauteur de lettre / distance), approché par hauteur/distance en radians. Plusieurs appuis sur Tab ont
+donné la même ligne.
+
+La mesure a été effectuée sur la machine de 23P030, le 19 Décembre 2026, via le simulateur NKXR.
+
+## **Résultats de la mesure**
+
+- **Commande de lancement** : Commande standard Jenga (`jenga run`). On peut aussi lancer directement l'exécutable avec `VR-15.exe`
+- **Journal** : `[VR-15] panneau place : distance 1.81 m ; lettres du corps 1.74 deg, du titre 2.06 deg, du pied 1.33 deg`
+
+| Élément | Hauteur de lettre | Distance | Angle sous-tendu |
+|---|---|---|---|
+| Titre | 6,5 cm | 1,81 m | 2,06° |
+| Corps | 5,5 cm | 1,81 m | 1,74° |
+| Pied de page | 4,2 cm | 1,81 m | 1,33° |
