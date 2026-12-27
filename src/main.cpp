@@ -103,6 +103,7 @@ int nkmain(const NkEntryState &state) {
     const uint64 echauffement = LireEntier(state, "--echauffement", kEchauffementDefaut);
     const bool vsync = LireEntier(state, "--vsync", 1) != 0;
     const bool demiCadence = LireEntier(state, "--demi-cadence", 1) != 0;
+    const bool mono = LireEntier(state, "--mono", 0) != 0; // 1 = seul l'oeil gauche est dessiné (coût de la stéréo)
 
     // ===== La salle, construite depuis les cotes de docs/PIECE.md =====
     const vr15::Piece piece = vr15::ConstruirePiece();
@@ -206,10 +207,14 @@ int nkmain(const NkEntryState &state) {
     bool diagnosticFait = false;
 
     // ===== Mesures (toutes en ms, hors images d'échauffement) =====
-    //  periode : de la fin d'une image à la fin de la suivante (inclut le verrou de cadence et le vsync)
-    //  travail : de la sortie de WaitFrame jusqu'à juste avant Present (CPU : poses + dessin)
-    //  attente : Present + EndFrame du renderer (inclut l'attente du vsync)
+    // periode : de la fin d'une image à la fin de la suivante (inclut le verrou de cadence et le vsync)
+    // travail : de la sortie de WaitFrame jusqu'à juste avant Present (CPU : poses + dessin)
+    // attente : Present + EndFrame du renderer (inclut l'attente du vsync)
     Serie periode, travail, attente;
+
+    // dessinScene, dessinPanneau : temps CPU de dessin, cumulé sur les yeux dessinés
+    Serie dessinScene, dessinPanneau;
+
     nkxr::NkXrTime precedent = 0;
     nkxr::NkXrTime tPrecInter = 0; // instant de la mise à jour précédente de l'interaction (pour dt)
 
@@ -259,6 +264,12 @@ int nkmain(const NkEntryState &state) {
             const double ecartYeuxMm = double((vues[1].position - vues[0].position).Len()) * 1000.0;
             logger.Infof("[VR-15] ecart mesure entre les deux yeux : %.2f mm (demande : %.1f mm)\n", ecartYeuxMm,
                          double(xd.ipdMeters) * 1000.0);
+            
+            // Preuve que toutes les mesures partent du même point de vue
+            const NkVec3f tete = (vues[0].position + vues[1].position) * 0.5f;
+            logger.Infof("[VR-15] tete : x %.2f y %.2f z %.2f ; mono : %d\n", double(tete.x), double(tete.y),
+                         double(tete.z), int(mono));
+
             for (uint32 oeil = 0; oeil < nkxr::NK_XR_EYE_COUNT; ++oeil) {
                 logger.Infof("[VR-15] oeil %u : FOV g %.1f d %.1f h %.1f b %.1f deg ; aspect du FOV %.3f ; aspect du panneau %.3f\n",
                              (unsigned)oeil, double(vues[oeil].fov.angleLeft) * 57.29578, double(vues[oeil].fov.angleRight) * 57.29578,
@@ -269,12 +280,19 @@ int nkmain(const NkEntryState &state) {
 
         bool rendu = false;
         nkxr::NkXrTime tTravail1 = 0;
+        nkxr::NkXrTime tScene = 0, tPanneau = 0; // durées de dessin de cette image (ns)
         if (rEcran->BeginFrame()) {
             if (auto *r2d = rEcran->GetRender2D()) {
-                for (uint32 oeil = 0; oeil < nkxr::NK_XR_EYE_COUNT; ++oeil) {
+                const uint32 nbYeux = mono ? 1u : nkxr::NK_XR_EYE_COUNT;
+                for (uint32 oeil = 0; oeil < nbYeux; ++oeil) {
                     if (vuesOk) {
+                        const nkxr::NkXrTime t0 = nkxr::NkXrSession::Now();
                         vr15::DessinerOeil(r2d, vues[oeil], panneaux[oeil], piece, meubles, interaction);
+                        const nkxr::NkXrTime t1 = nkxr::NkXrSession::Now();
                         vr15::DessinerPanneauInfo(r2d, vues[oeil], panneaux[oeil], panneau);
+                        const nkxr::NkXrTime t2 = nkxr::NkXrSession::Now();
+                        tScene += t1 - t0;
+                        tPanneau += t2 - t1;
                     } else {
                         r2d->FillRect({panneaux[oeil].x, panneaux[oeil].y, panneaux[oeil].l, panneaux[oeil].h},
                                       {0.2f, 0.05f, 0.05f, 1.f});
@@ -286,6 +304,7 @@ int nkmain(const NkEntryState &state) {
             rEcran->Present(); // Present avant EndFrame : Present soumet l'image
             rEcran->EndFrame();
         }
+
         const nkxr::NkXrTime tAttente1 = nkxr::NkXrSession::Now();
 
         if (xrImage) {
@@ -301,6 +320,11 @@ int nkmain(const NkEntryState &state) {
             if (rendu) {
                 travail.Ajouter(EnMs(tTravail0, tTravail1));
                 attente.Ajouter(EnMs(tTravail1, tAttente1));
+                
+                if (vuesOk) {
+                    dessinScene.Ajouter(double(tScene) * 1e-6);
+                    dessinPanneau.Ajouter(double(tPanneau) * 1e-6);
+                }
             }
         }
         precedent = maintenant;
@@ -312,6 +336,9 @@ int nkmain(const NkEntryState &state) {
     Rapporter("periode d'image", periode);
     Rapporter("temps de travail (CPU)", travail);
     Rapporter("attente Present+EndFrame", attente);
+    Rapporter("dessin de la scene", dessinScene);
+    Rapporter("dessin du panneau", dessinPanneau);
+    
     logger.Infof("[VR-15] %llu images, vues localisees : %llu, BeginFrame refuses : %llu\n", (unsigned long long)image,
                  (unsigned long long)vuesLocalisees, (unsigned long long)erreursBeginFrame);
     
