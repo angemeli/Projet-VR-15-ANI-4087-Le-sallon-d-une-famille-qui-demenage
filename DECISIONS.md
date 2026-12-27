@@ -66,3 +66,14 @@ De plus, la pièce est mesurable par l'équipe (18 cotes relevées), la porte d'
 - **Choix :** Option B
 
 - **Raison :** Un panneau stable reste lisible quand la personne tourne la tête ou marche ; elle peut s'en approcher. Tab est la seule entrée du simulateur encore libre. Le texte est dimensionné en mètres : hauteur de lettre de 5,5 cm à 1,8 m, soit environ 1,75 deg (le minimum usuel est 1 deg). Le journal écrit la distance et l'angle réels à chaque pose du panneau.
+
+## **Décision 8** : Où optimiser le dessin stéréo (S4)
+
+**Problème** : en stéréo la scène est projetée deux fois par image (0,588 ms contre 0,301 ms en mono). L'ancien code recalculait les tangentes du champ de vision à chaque
+point et transformait chaque coin de boîte trois fois.
+
+**Option A** : dessiner moins (supprimer le quadrillage ou des arêtes, ou calculer les deux yeux en une seule passe approchée). Gain possible, mais l'image change.
+
+**Option B** : garder la même image et supprimer les calculs répétés (données de l'oeil préparées une fois, chaque coin transformé une fois, boîtes hors champ écartées).
+
+**Choix** : Option B. La comparaison avant/après reste honnête puisque le rendu demandé est le même. Le résultat : scène -49 % en stéréo (voir MESURES.md).
