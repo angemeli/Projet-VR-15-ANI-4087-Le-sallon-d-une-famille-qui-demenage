@@ -35,3 +35,10 @@ Chaque module est partagé : il est coupé en deux sous-parties, une par membre.
 | Panneau ancré dans la salle, qui lit l'état et dit quoi faire | 23P029 |
 | Sources sonores positionnées dans la pièce et écoutées depuis la tête | 23P030 |
 | Branchement à la racine (main.cpp) | Les deux |
+
+## **Tâches transversales du jalon 4**
+| Tâche | Responsable |
+|---|---|
+| Optimisation de la projection | 23P029 |
+| Mesure du coût de la stéréo | 23P030 |
+| Branchement à la racine (main.cpp) | Les deux |
